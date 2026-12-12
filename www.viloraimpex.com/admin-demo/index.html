@@ -1,0 +1,158 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Vilora Impex | Admin Demo</title>
+<style>
+:root{color-scheme:light;--paper:#faf3e0;--ink:#3d1f00;--accent:#7b3f00;--line:#dfd2b4;--muted:#6f5942}
+*{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.5 system-ui,sans-serif}header{border-bottom:1px solid var(--line)}.wrap{max-width:1080px;margin:auto;padding-inline:clamp(18px,5vw,56px)}.masthead{display:flex;align-items:center;justify-content:space-between;gap:16px;padding-block:22px}strong.brand{font:600 28px Georgia,serif}.demo{font-size:.875rem;color:var(--accent);border:1px solid var(--line);padding:4px 10px}nav{display:flex;gap:5px;flex-wrap:wrap}button,input,select{font:inherit;color:inherit}button{cursor:pointer}nav button{border:0;border-bottom:2px solid transparent;padding:10px 12px;background:transparent}nav button[aria-current=page]{border-color:var(--accent);color:var(--accent);font-weight:650}main{padding-block:38px 60px}h1{font:500 clamp(36px,6vw,58px)/1.1 Georgia,serif;margin:0 0 10px}p{margin:0;color:var(--muted)}.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:27px 0}.stat,.records{background:#fffdf7;border:1px solid var(--line)}.stat{padding:15px}.stat strong{display:block;font:500 31px Georgia,serif}.toolbar{display:flex;align-items:end;gap:12px;flex-wrap:wrap;padding:16px;border-bottom:1px solid var(--line)}label{display:grid;gap:4px;font-size:.875rem}input,select{background:white;border:1px solid var(--line);border-radius:0;padding:8px;max-width:100%}.action{border:1px solid var(--accent);padding:7px 12px;background:transparent;color:var(--accent)}.primary{background:var(--accent);color:white}.row{padding:15px 16px}.row+.row{border-top:1px solid var(--line)}summary{cursor:pointer;font-weight:650}.row p{margin:8px 0 12px}.meta{font-size:.875rem;color:var(--muted);font-weight:400}.tag{display:inline-block;margin-left:8px;font-size:.8rem;color:var(--accent);font-weight:600}.empty{padding:20px}footer{padding:0 0 26px;font-size:.875rem}:focus-visible{outline:2px solid var(--accent);outline-offset:3px}@media(max-width:480px){.stat{padding:10px}.stat strong{font-size:25px}nav button{padding-inline:8px}.toolbar label{width:100%}}
+</style>
+<header><div class="wrap"><div class="masthead"><strong class="brand">Vilora Impex</strong><span class="demo">Admin demo</span></div><nav aria-label="Admin sections"></nav></div></header>
+<main class="wrap">
+<h1></h1><p id="intro"></p>
+<div class="stats" aria-label="Section totals"></div>
+<section class="records" aria-label="Sample records">
+<div class="toolbar"><label>Search records<input type="search" id="search" autocomplete="off"></label><label>Status<select id="status"><option value="">All statuses</option></select></label><button class="action primary" id="add" type="button" hidden>Add sample draft</button></div>
+<div id="rows"></div>
+</section></main>
+<footer class="wrap"><p>Sample data only. Demo changes stay on this page and reset on reload.</p><p id="notice" role="status"></p></footer>
+<script>
+'use strict';
+const sections = {
+  Inquiries: {
+    intro: 'Review sample wholesale requests and update their read status.',
+    states: ['Unread', 'Read'],
+    records: [
+      ['Harbor Foods Trading', '1121 steam basmati · UAE', 'Sample request for 25 tonnes in 25 kg bags, CIF Jebel Ali.', 'Unread'],
+      ['Meridian Wholesale', 'Turmeric powder · Oman', 'Buyer asks for a specification sheet, a sample and a 5-tonne quote.', 'Unread'],
+      ['Cedar Market Imports', 'Cashew W320 · Kenya', 'Buyer is reviewing packing options for an initial shipment.', 'Read']
+    ]
+  },
+  'Registry Requests': {
+    intro: 'Review sample requests for company registration and compliance documents.',
+    states: ['Unread', 'Read'],
+    records: [
+      ['Atlas Food Supply', 'IEC verification', 'Sample buyer requests exporter registration details.', 'Unread'],
+      ['Crescent Foods', 'FSSAI verification', 'Sample procurement team requests food safety documentation.', 'Read']
+    ]
+  },
+  Traffic: {
+    intro: 'Inspect example visits by page and traffic source.',
+    states: ['Search', 'Direct', 'Referral'],
+    records: [
+      ['/catalogue', 'UAE · 42 views', 'Visitors arrived through search.', 'Search'],
+      ['/', 'India · 31 views', 'Visitors opened the homepage directly.', 'Direct'],
+      ['/our-process', 'Oman · 14 views', 'Visitors followed a referral link.', 'Referral']
+    ]
+  },
+  Mailing: {
+    intro: 'Inspect sample campaigns and add a draft to try the workflow.',
+    states: ['Draft', 'Completed'],
+    records: [
+      ['Rice catalogue follow-up', 'Wholesale buyer list', 'Sample message sharing the catalogue and asking about preferred packing.', 'Draft'],
+      ['Seasonal product update', 'Produce buyer list', 'Example of a completed campaign in the demo data.', 'Completed']
+    ]
+  },
+  Leads: {
+    intro: 'Review sample buyer leads and add them to your shortlist.',
+    states: ['New', 'Shortlisted'],
+    records: [
+      ['Northstar Grocery Supply', 'UAE · Distributor', 'Sample prospect for bulk rice and dry goods.', 'New'],
+      ['Evergreen Foodservice', 'Kenya · Wholesaler', 'Sample prospect for pulses and spices.', 'Shortlisted']
+    ]
+  }
+};
+const select = (query) => document.querySelector(query);
+const nav = select('nav');
+const search = select('#search');
+const status = select('#status');
+const rows = select('#rows');
+const add = select('#add');
+const notice = select('#notice');
+let active = 'Inquiries';
+
+function element(tag, value, className) {
+  const node = document.createElement(tag);
+  node.textContent = value;
+  if (className) node.className = className;
+  return node;
+}
+
+function render(focusRecord) {
+  const {records, states} = sections[active];
+  const query = search.value.trim().toLowerCase();
+  const shown = records.filter((record) => (!status.value || record[3] === status.value) &&
+    record.join(' ').toLowerCase().includes(query));
+  select('.stats').replaceChildren(...[
+    ['Total records', records.length],
+    [states[0], records.filter((record) => record[3] === states[0]).length],
+    [states[1], records.filter((record) => record[3] === states[1]).length]
+  ].map(([label, count]) => {
+    const card = element('div', '', 'stat');
+    card.append(element('strong', count), element('span', label));
+    return card;
+  }));
+  rows.replaceChildren();
+  if (!shown.length) rows.append(element('p', 'No sample records match your search.', 'empty'));
+  for (const record of shown) {
+    const [name, meta, description, state] = record;
+    const row = element('details', '', 'row');
+    const summary = element('summary', name);
+    summary.append(element('span', ' · ' + meta, 'meta'), element('span', state, 'tag'));
+    row.append(summary, element('p', description));
+    if (['Inquiries', 'Registry Requests', 'Leads'].includes(active)) {
+      const next = state === states[0] ? states[1] : states[0];
+      const button = element('button', active === 'Leads' ?
+        (next === 'Shortlisted' ? 'Shortlist lead' : 'Remove from shortlist') : 'Mark ' + next.toLowerCase(), 'action');
+      button.type = 'button';
+      button.onclick = () => {
+        record[3] = next;
+        notice.textContent = name + ' updated to ' + next.toLowerCase() + '.';
+        render(record);
+      };
+      row.append(button);
+    }
+    rows.append(row);
+    if (record === focusRecord) {
+      row.open = true;
+      summary.focus();
+    }
+  }
+  if (focusRecord && !shown.includes(focusRecord)) status.focus();
+}
+
+function activate(name) {
+  active = name;
+  select('h1').textContent = name;
+  select('#intro').textContent = sections[name].intro;
+  search.value = '';
+  status.replaceChildren(new Option('All statuses', ''), ...sections[name].states.map((state) => new Option(state)));
+  add.hidden = name !== 'Mailing';
+  notice.textContent = '';
+  for (const button of nav.children) {
+    if (button.textContent === name) button.setAttribute('aria-current', 'page');
+    else button.removeAttribute('aria-current');
+  }
+  render();
+}
+
+for (const name of Object.keys(sections)) {
+  const button = element('button', name);
+  button.type = 'button';
+  button.onclick = () => activate(name);
+  nav.append(button);
+}
+search.oninput = () => render();
+status.onchange = () => render();
+add.onclick = () => {
+  const records = sections.Mailing.records;
+  const draft = ['Sample draft ' + (records.length - 1), 'Demo buyer list', 'Example catalogue announcement ready for review.', 'Draft'];
+  records.unshift(draft);
+  search.value = '';
+  status.value = '';
+  notice.textContent = 'Sample draft added.';
+  render(draft);
+};
+activate(active);
+</script>
+</html>
