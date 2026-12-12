@@ -1,0 +1,549 @@
+@import url('https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@300;400;500;600;700&family=Inter:wght@300;400;500;600;700&family=DM+Sans:wght@400;500;600;700&display=swap');
+
+/* Editorial design system - scoped to .ledger, used only by the public landing. */
+@import url('./styles/ledger.css');
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+    /* ---------- Spice / Heritage palette (light mode) ----------
+     * Names kept stable (--velora-*) so existing components don't break;
+     * values remapped to the warm cream/saffron/bark system.
+     * Palette source: dariyalalsalesagency.shop
+     */
+    --velora-bg: #FAF3E0;            /* ivory page background */
+    --velora-charcoal: #3D1F00;      /* bark - deepest text/contrast */
+    --velora-forest: #F0E6CC;        /* parchment - section bg, was forest dark */
+    --velora-emerald: #7B3F00;       /* cinnamon - secondary brand colour */
+    --velora-gold: #E8943A;          /* saffron - primary accent / CTA */
+    --velora-gold-matte: #D4A017;    /* turmeric - pressed / hover */
+    --velora-gold-light: #F4C572;    /* warm highlight */
+    --velora-warm: #3D1F00;          /* body text - flips to dark on light */
+    --velora-warm-muted: #6B5541;    /* smoke - muted brown */
+    --velora-cream: #3D1F00;         /* display headings now sit on cream, so render dark */
+
+    /* Layered surfaces */
+    --velora-surface-1: #FFFFFF;     /* card surface (highest) */
+    --velora-surface-2: #FDF9EE;     /* slightly warm card */
+    --velora-surface-3: #F0E6CC;     /* parchment well */
+    --velora-border: #E0D4B6;        /* main hairline */
+    --velora-border-soft: #EFE7D0;   /* subtle hairline */
+
+    /* Accent secondaries from the spice family - used sparingly */
+    --velora-paprika: #C0392B;       /* danger / urgent */
+    --velora-cardamom: #4A6741;      /* sage green */
+}
+
+@layer base {
+    :root {
+        /* shadcn/Tailwind tokens - re-keyed to the spice scheme.
+         * H S L values to keep the radix/shadcn ecosystem coherent. */
+        --background: 41 71% 93%;          /* ivory  #FAF3E0 */
+        --foreground: 28 100% 12%;         /* bark   #3D1F00 */
+        --card: 0 0% 100%;                 /* white card */
+        --card-foreground: 28 100% 12%;
+        --popover: 0 0% 100%;
+        --popover-foreground: 28 100% 12%;
+        --primary: 28 100% 24%;            /* cinnamon #7B3F00 */
+        --primary-foreground: 41 71% 93%;
+        --secondary: 39 50% 87%;           /* parchment soft */
+        --secondary-foreground: 28 100% 12%;
+        --muted: 41 50% 90%;
+        --muted-foreground: 28 25% 35%;    /* smoke */
+        --accent: 28 80% 57%;              /* saffron #E8943A */
+        --accent-foreground: 28 100% 12%;
+        --destructive: 6 65% 47%;          /* paprika #C0392B */
+        --destructive-foreground: 0 0% 100%;
+        --border: 38 47% 80%;              /* parchment border */
+        --input: 38 47% 80%;
+        --ring: 28 80% 57%;                /* saffron focus ring */
+        --radius: 0.375rem;
+    }
+}
+
+* {
+    border-color: hsl(var(--border));
+}
+
+html {
+    scroll-behavior: smooth;
+}
+
+body {
+    margin: 0;
+    background-color: var(--velora-bg);
+    color: var(--velora-warm);
+    font-family: 'DM Sans', 'Inter', system-ui, sans-serif;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    overflow-x: hidden;
+}
+
+::selection {
+    background: var(--velora-gold);
+    color: #FFFFFF;
+}
+
+/* Subtle paper texture - replaces the dark grain overlay.
+ * Very low opacity so it just adds tactile warmth on the cream background. */
+.velora-grain::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    opacity: 0.04;
+    mix-blend-mode: multiply;
+    background-image: url("data:image/svg+xml;utf8,<svg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 0.24 0 0 0 0 0.12 0 0 0 0 0 0 0 0 0.7 0'/></filter><rect width='100%25' height='100%25' filter='url(%23n)'/></svg>");
+    background-size: 220px 220px;
+    z-index: 2;
+}
+
+/* Saffron glows - same idea but warmer & lighter on cream background. */
+.velora-glow-tl::after {
+    content: '';
+    position: absolute;
+    top: -20%;
+    left: -10%;
+    width: 55%;
+    height: 70%;
+    background: radial-gradient(ellipse at center, rgba(232, 148, 58, 0.12) 0%, rgba(232, 148, 58, 0) 60%);
+    pointer-events: none;
+    z-index: 0;
+}
+
+.velora-glow-br::after {
+    content: '';
+    position: absolute;
+    bottom: -10%;
+    right: -5%;
+    width: 50%;
+    height: 60%;
+    background: radial-gradient(ellipse at center, rgba(212, 160, 23, 0.10) 0%, rgba(212, 160, 23, 0) 60%);
+    pointer-events: none;
+    z-index: 0;
+}
+
+.velora-serif {
+    font-family: 'Cormorant Garamond', 'Playfair Display', serif;
+    font-weight: 500;
+    letter-spacing: -0.01em;
+    color: var(--velora-charcoal);
+}
+
+.velora-sans {
+    font-family: 'DM Sans', 'Inter', sans-serif;
+    letter-spacing: 0.01em;
+}
+
+.velora-micro {
+    font-family: 'DM Sans', 'Inter', sans-serif;
+    font-size: 11px;
+    letter-spacing: 0.28em;
+    text-transform: uppercase;
+    font-weight: 600;
+    color: var(--velora-emerald); /* cinnamon */
+}
+
+.velora-meta {
+    font-family: 'DM Sans', 'Inter', sans-serif;
+    font-size: 10px;
+    letter-spacing: 0.32em;
+    text-transform: uppercase;
+    font-weight: 500;
+    color: var(--velora-warm-muted);
+}
+
+/* Hairline dividers - cinnamon on cream */
+.hairline {
+    height: 1px;
+    background: linear-gradient(to right, transparent, rgba(123, 63, 0, 0.35), transparent);
+}
+.hairline-gold {
+    height: 1px;
+    background: linear-gradient(to right, rgba(232, 148, 58, 0.7), rgba(232, 148, 58, 0.25), transparent);
+}
+.hairline-v {
+    width: 1px;
+    background: linear-gradient(to bottom, transparent, rgba(123, 63, 0, 0.3), transparent);
+}
+
+/* Section number - ghost saffron on cream */
+.section-numeral {
+    position: absolute;
+    font-family: 'Cormorant Garamond', serif;
+    font-weight: 300;
+    color: rgba(232, 148, 58, 0.10);
+    line-height: 0.9;
+    pointer-events: none;
+    z-index: 0;
+    letter-spacing: -0.05em;
+}
+
+/* Featured card frame */
+.gold-frame {
+    position: relative;
+}
+.gold-frame::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border: 1px solid rgba(123, 63, 0, 0.18);
+    pointer-events: none;
+    transition: border-color 700ms ease;
+}
+.gold-frame:hover::before {
+    border-color: var(--velora-gold);
+}
+
+/* Map markers - saffron */
+.map-marker {
+    fill: var(--velora-gold);
+    filter: drop-shadow(0 0 6px rgba(232, 148, 58, 0.55));
+}
+
+/* Premium input - light mode */
+.velora-input {
+    width: 100%;
+    background: var(--velora-surface-1);
+    border: 1px solid var(--velora-border);
+    color: var(--velora-charcoal);
+    padding: 10px 14px;
+    border-radius: 6px;
+    font-family: 'DM Sans', 'Inter', sans-serif;
+    font-size: 14px;
+    letter-spacing: 0.01em;
+    outline: none;
+    transition: border-color 250ms ease, box-shadow 250ms ease;
+}
+.velora-input::placeholder { color: rgba(107, 85, 65, 0.55); letter-spacing: 0.02em; }
+.velora-input:focus {
+    border-color: var(--velora-gold);
+    box-shadow: 0 0 0 3px rgba(232, 148, 58, 0.15);
+}
+
+/* Primary CTA - solid saffron with bark text. The fill-on-hover behaviour
+ * doesn't read well on light mode, so the button now uses a steady solid
+ * fill that darkens to turmeric on hover (matches the reference site). */
+.velora-btn-primary {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    padding: 12px 24px;
+    background: var(--velora-gold);
+    color: #FFFFFF;
+    border: 1px solid var(--velora-gold);
+    border-radius: 6px;
+    font-family: 'DM Sans', 'Inter', sans-serif;
+    font-size: 13px;
+    font-weight: 600;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    cursor: pointer;
+    transition: background 250ms ease, border-color 250ms ease, transform 250ms ease;
+    position: relative;
+    overflow: hidden;
+    box-shadow: 0 1px 2px rgba(61, 31, 0, 0.12);
+}
+.velora-btn-primary:hover {
+    background: var(--velora-gold-matte);
+    border-color: var(--velora-gold-matte);
+    transform: translateY(-1px);
+}
+.velora-btn-primary:active { transform: translateY(0); }
+.velora-btn-primary > * { position: relative; z-index: 1; }
+
+.velora-btn-ghost {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 10px 14px;
+    background: transparent;
+    color: var(--velora-emerald); /* cinnamon */
+    border: 1px solid var(--velora-border);
+    border-radius: 6px;
+    font-family: 'DM Sans', 'Inter', sans-serif;
+    font-size: 13px;
+    font-weight: 500;
+    letter-spacing: 0.04em;
+    cursor: pointer;
+    transition: all 250ms ease;
+}
+.velora-btn-ghost:hover {
+    background: var(--velora-surface-2);
+    border-color: var(--velora-emerald);
+    color: var(--velora-charcoal);
+}
+
+/* Mailing composer - premium campaign editor surfaces */
+.mailing-design-card {
+    position: relative;
+    overflow: hidden;
+    display: grid;
+    gap: 12px;
+    padding: 20px;
+    border: 1px solid rgba(232, 148, 58, 0.32);
+    border-radius: 8px;
+    background:
+        radial-gradient(circle at 100% 0%, rgba(232, 148, 58, 0.16), transparent 34%),
+        linear-gradient(135deg, #FFFFFF 0%, #FFF7E8 100%);
+    box-shadow: 0 14px 34px -26px rgba(61, 31, 0, 0.38);
+}
+.mailing-design-card::after {
+    content: '';
+    position: absolute;
+    right: 18px;
+    bottom: 16px;
+    width: 76px;
+    height: 76px;
+    border: 1px solid rgba(232, 148, 58, 0.28);
+    border-radius: 50%;
+    box-shadow: inset 0 0 0 10px rgba(232, 148, 58, 0.05);
+}
+.mailing-design-title {
+    margin-top: 7px;
+    font-family: 'Cormorant Garamond', serif;
+    color: var(--velora-charcoal);
+    font-size: clamp(24px, 3vw, 34px);
+    line-height: 1;
+}
+.mailing-design-card p {
+    margin: 0;
+    max-width: 58ch;
+    color: rgba(61, 31, 0, 0.68);
+    font-size: 14.5px;
+    line-height: 1.65;
+}
+.mailing-attachments-panel {
+    border: 1px solid var(--velora-border);
+    border-radius: 8px;
+    background: #FFFFFF;
+    padding: 16px;
+}
+.mailing-attachments-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 14px;
+    margin-bottom: 12px;
+}
+.mailing-attachments-title {
+    margin-top: 4px;
+    color: var(--velora-charcoal);
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 22px;
+    line-height: 1;
+}
+.mailing-upload-button {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 10px 13px;
+    border: 1px solid rgba(232, 148, 58, 0.48);
+    border-radius: 6px;
+    background: rgba(232, 148, 58, 0.08);
+    color: var(--velora-emerald);
+    font-family: 'DM Sans', 'Inter', sans-serif;
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    cursor: pointer;
+    transition: transform 220ms ease, border-color 220ms ease, background 220ms ease;
+}
+.mailing-upload-button:hover {
+    transform: translateY(-1px);
+    border-color: var(--velora-gold);
+    background: rgba(232, 148, 58, 0.14);
+}
+.mailing-upload-button.is-disabled {
+    pointer-events: none;
+    opacity: 0.58;
+}
+.mailing-attachments-drop {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    padding: 12px 14px;
+    border: 1px dashed rgba(232, 148, 58, 0.42);
+    border-radius: 7px;
+    background: #FFF9ED;
+    color: rgba(61, 31, 0, 0.58);
+    font-size: 13px;
+    line-height: 1.45;
+}
+.mailing-empty-attachments {
+    margin-top: 12px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    color: rgba(61, 31, 0, 0.38);
+    font-size: 13px;
+}
+.mailing-attachment-list {
+    display: grid;
+    gap: 8px;
+    margin-top: 14px;
+}
+.mailing-attachment-row {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr) auto auto;
+    align-items: center;
+    gap: 10px;
+    padding: 10px 12px;
+    border: 1px solid rgba(224, 212, 182, 0.82);
+    border-radius: 7px;
+    background: #FFFCF5;
+}
+.mailing-attachment-icon {
+    display: inline-flex;
+    color: var(--velora-gold);
+}
+.mailing-attachment-name {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    color: var(--velora-charcoal);
+    font-size: 14px;
+    font-weight: 600;
+}
+.mailing-attachment-meta {
+    white-space: nowrap;
+    color: rgba(61, 31, 0, 0.48);
+    font-size: 12px;
+}
+.mailing-attachment-row button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 28px;
+    height: 28px;
+    border: 1px solid transparent;
+    border-radius: 6px;
+    color: rgba(61, 31, 0, 0.34);
+    background: transparent;
+    transition: color 200ms ease, background 200ms ease, border-color 200ms ease;
+}
+.mailing-attachment-row button:hover {
+    color: #C0392B;
+    background: rgba(192, 57, 43, 0.06);
+    border-color: rgba(192, 57, 43, 0.22);
+}
+
+@media (max-width: 640px) {
+    .mailing-attachments-head {
+        align-items: stretch;
+        flex-direction: column;
+    }
+    .mailing-upload-button {
+        justify-content: center;
+    }
+    .mailing-attachment-row {
+        grid-template-columns: auto minmax(0, 1fr) auto;
+    }
+    .mailing-attachment-meta {
+        grid-column: 2 / 3;
+    }
+}
+
+/* Division card */
+.division-card {
+    position: relative;
+    background: var(--velora-surface-1);
+    border: 1px solid var(--velora-border);
+    border-radius: 8px;
+    overflow: hidden;
+    transition: border-color 500ms ease, box-shadow 500ms ease, transform 500ms ease;
+}
+.division-card:hover {
+    border-color: var(--velora-gold);
+    box-shadow: 0 8px 24px rgba(61, 31, 0, 0.10);
+    transform: translateY(-2px);
+}
+.division-card:hover .division-img { transform: scale(1.04); filter: brightness(1.0); }
+.division-card:hover .division-label { color: var(--velora-emerald); }
+.division-card:hover .division-accent {
+    background: var(--velora-gold);
+    width: 56px;
+}
+
+.division-img {
+    filter: brightness(1.0);
+    transition: filter 700ms ease, transform 1200ms ease;
+}
+
+.division-accent {
+    height: 1px;
+    width: 32px;
+    background: var(--velora-gold);
+    transition: width 700ms cubic-bezier(0.2, 0.8, 0.2, 1), background 500ms ease;
+}
+
+/* Certification chip */
+.cert-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    padding: 8px 14px;
+    border: 1px solid rgba(232, 148, 58, 0.4);
+    background: rgba(232, 148, 58, 0.08);
+    color: var(--velora-emerald);
+    border-radius: 999px;
+    font-family: 'DM Sans', 'Inter', sans-serif;
+    font-size: 10px;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    font-weight: 600;
+    transition: all 250ms ease;
+}
+.cert-chip:hover {
+    background: rgba(232, 148, 58, 0.18);
+    border-color: var(--velora-gold);
+}
+
+/* Process step numeral */
+.step-num {
+    font-family: 'Cormorant Garamond', serif;
+    font-weight: 400;
+    color: var(--velora-gold);
+    opacity: 0.55;
+    font-size: 64px;
+    line-height: 1;
+    letter-spacing: -0.03em;
+}
+
+/* Process line */
+.process-line {
+    background: linear-gradient(to bottom, transparent, rgba(232, 148, 58, 0.45), transparent);
+    width: 1px;
+}
+@media (min-width: 768px) {
+    .process-line-h {
+        background: linear-gradient(to right, transparent, rgba(232, 148, 58, 0.45), transparent);
+        height: 1px;
+    }
+}
+
+/* Scrollbar - cream track, cinnamon thumb */
+::-webkit-scrollbar { width: 10px; height: 10px; }
+::-webkit-scrollbar-track { background: var(--velora-surface-3); }
+::-webkit-scrollbar-thumb { background: rgba(123, 63, 0, 0.35); border-radius: 999px; }
+::-webkit-scrollbar-thumb:hover { background: var(--velora-gold); }
+
+@layer base {
+    [data-debug-wrapper="true"] { display: contents !important; }
+}
+
+/* Bulletproof responsive hide */
+.lg-only-flex { display: none !important; }
+.lg-only-block { display: none !important; }
+@media (min-width: 1024px) {
+    .lg-only-flex { display: inline-flex !important; }
+    .lg-only-block { display: block !important; }
+}
+.below-lg-only { display: block !important; }
+@media (min-width: 1024px) {
+    .below-lg-only { display: none !important; }
+}

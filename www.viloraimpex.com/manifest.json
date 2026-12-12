@@ -1,0 +1,32 @@
+{
+  "name": "Vilora Impex — Indian Trading House, Gujarat",
+  "short_name": "Vilora Impex",
+  "description": "Indian trading house exporting premium rice, spice, dry fruit, and fresh produce from Gujarat to 12+ ports across the Gulf and beyond.",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "portrait-primary",
+  "background_color": "#F4EFE3",
+  "theme_color": "#0B1715",
+  "lang": "en-IN",
+  "categories": ["business", "food", "shopping"],
+  "icons": [
+    {
+      "src": "/favicon.ico",
+      "sizes": "48x48",
+      "type": "image/x-icon"
+    },
+    {
+      "src": "/favicon.png",
+      "sizes": "128x128",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/logo.png",
+      "sizes": "256x256",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}

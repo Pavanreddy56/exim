@@ -1,0 +1,24 @@
+.App {
+    min-height: 100vh;
+    background: var(--velora-bg);
+}
+
+/* Auto-hide all floating action buttons while the user is actively scrolling
+   on mobile. Reduces accidental thumb-taps mid-scroll. Body gets
+   data-scrolling="1" toggled by useScrollIdleHide in App.js. */
+@media (max-width: 767px) {
+    body[data-scrolling="1"] .lang-trigger,
+    body[data-scrolling="1"] .vi-masthead-return,
+    body[data-scrolling="1"] .floating-menu,
+    body[data-scrolling="1"] .vi-fab-whatsapp {
+        opacity: 0;
+        pointer-events: none;
+        transition: opacity 180ms ease-out;
+    }
+    .lang-trigger,
+    .vi-masthead-return,
+    .floating-menu,
+    .vi-fab-whatsapp {
+        transition: opacity 260ms ease-in;
+    }
+}
